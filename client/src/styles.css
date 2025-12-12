@@ -1,0 +1,18 @@
+* {
+    box-sizing: border-box;
+    font-family: fantasy, "Comic Sans", sans-serif;
+}
+
+.menu-bar {
+    position:fixed;
+    top:0;
+    right:0;
+    background-color:rgba(255,255,255,100%);
+    z-index:2;
+}
+
+.subscripts {
+    display: flex;
+    font-size: 50%;
+    color:gray
+}
