@@ -1,1 +1,1 @@
-uhhh a forum or something, CRUD and display messages
+Install the requirements in requirements.txt, then cd to the server directory and python3 flask run to run the server, and in another terminal cd to the client directory and npm run dev to run the frontend.
