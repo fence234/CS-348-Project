@@ -9,7 +9,7 @@ from flask import request\
 
 from sqlalchemy.orm import mapped_column
 from sqlalchemy.orm import Mapped, DeclarativeBase
-from sqlalchemy import Integer, String, DateTime, ForeignKey, func, select, update
+from sqlalchemy import Integer, String, DateTime, ForeignKey, func, select, update, Index
 import logging
 
 app = Flask(__name__)
@@ -78,6 +78,10 @@ class Posts(Base):
    timestamp: Mapped[datetime.datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now())
 
+Index("users_index", User.uid, User.username)
+Index("posts_messages_index", Posts.mid, Posts.timestamp)
+Index("posts_users__index", Posts.uid, Posts.timestamp)
+
 bcrypt = Bcrypt(app)
 
 #ROUTING SECTION
@@ -141,7 +145,7 @@ def messages():
         pass
     if request.method == 'POST':
         data = request.get_json()
-        print("going to post message")
+        print("going to post message with data " + data['body'])
         message = Message(
             body = data['body']
         )
@@ -266,10 +270,16 @@ def filter_messages():
         if start:
             start_arr = start.split('-')
             start_date = datetime.datetime(int(start_arr[0]), int(start_arr[1]), int(start_arr[2]), 0, 0, 0, 0)
+            if not start_date:
+                print("error: not valid start date\n")
+                return jsonify({}), 403
             q = q.where(Message.post_time >= start_date)
         if end:
             end_arr = end.split('-')
             end_date = datetime.datetime(int(end_arr[0]), int(end_arr[1]), int(end_arr[2]), 0, 0, 0, 0)
+            if not end_date:
+                print("error: not valid end date\n")
+                return jsonify({}), 403
             q = q.where(Message.post_time <= end_date)
         if user:
             print("uid is:" + user)
